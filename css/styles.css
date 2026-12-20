@@ -434,3 +434,34 @@ main {
     border: 2px solid var(--win95-dark);
     background-color: var(--win95-white);
 }
+
+/* Pictures: show the whole product photo on white */
+.inventory-thumb.has-image, .item-photo.has-image { background-color: var(--win95-white); }
+.inventory-thumb.has-image img, .item-photo.has-image img { object-fit: contain; }
+
+/* Item page picture thumbnails */
+.item-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.item-thumb {
+    width: 56px;
+    height: 44px;
+    padding: 0;
+    background-color: var(--win95-white);
+    border: 2px solid var(--win95-dark);
+    cursor: pointer;
+}
+
+.item-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.item-thumb.selected {
+    border-color: var(--win95-blue);
+    outline: 1px dotted var(--win95-black);
+}

@@ -7,8 +7,11 @@
 //   type        which section it goes in: "Computer", "Laptop", "Audio",
 //               "Part", "Keyboard", "Mouse", "Console", "Game", "Tool" or "Book"
 //   specs       one-line summary shown on the inventory list
-//   image       path to a picture, e.g. "images/inventory/main-desktop.webp"
-//               (leave out to show an icon instead)
+//   images      pictures, first one is shown on the inventory card:
+//               ["images/inventory/main-desktop-1.webp", "images/inventory/main-desktop-2.webp"]
+//               (leave empty to show an icon instead)
+//   price       what you paid and the original retail price, as numbers:
+//               { paid: 950, retail: 1899 }  (leave out to hide)
 //   description text for the item page; a blank line starts a new paragraph
 //   details     extra rows for the item page's spec table
 //   manuals     PDFs you can view on the item page:
@@ -20,7 +23,7 @@ const inventory = [
         name: "Main Desktop",
         type: "Computer",
         specs: "Ryzen 9 5950x / RTX 3090 / 32GB",
-        image: "",
+        images: [],
         description: "My main workstation.",
         details: {
             "CPU": "AMD Ryzen 9 5950X",
@@ -36,11 +39,15 @@ const inventory = [
         name: "ThinkPad T14s Gen 3",
         type: "Laptop",
         specs: "Ryzen 7 PRO 6850U / Radeon 680M / 14\" WUXGA",
-        image: "",
+        images: [
+            "images/inventory/thinkpad-t14s-gen3-1.webp",
+        ],
+        price: { paid: null, retail: null },
         description: "Lenovo ThinkPad T14s Gen 3 (AMD).",
         details: {
             "CPU": "AMD Ryzen 7 PRO 6850U (8 cores / 16 threads, up to 4.7GHz)",
             "GPU": "AMD Radeon 680M (integrated, 1GB VRAM)",
+            "Memory": "16GB LPDDR5-6400 (soldered)",
             "Display": "14\" WUXGA (1920x1200) IPS, 400 nits, anti-glare, 16:10, 800:1, 100% sRGB, 85\u00b0 viewing angles, low power, Eyesafe Certified",
             "Power Supply": "65W USB-C",
         },
@@ -49,6 +56,19 @@ const inventory = [
         ],
     },
 ];
+
+// Currency used to show prices (a currency code, e.g. "USD", "CAD", "EUR")
+const inventoryCurrency = "USD";
+
+function inventoryMoney(amount) {
+    return new Intl.NumberFormat(undefined, { style: "currency", currency: inventoryCurrency }).format(amount);
+}
+
+// All pictures of an item (also accepts the older single "image" field)
+function inventoryImages(item) {
+    if (Array.isArray(item.images)) return item.images.filter(Boolean);
+    return item.image ? [item.image] : [];
+}
 
 // ============================================================
 // SECTIONS
@@ -90,12 +110,14 @@ function inventoryPicture(item, className) {
         icon.className = "fas " + inventoryIcon(item);
         frame.appendChild(icon);
     };
-    if (item.image) {
+    const src = inventoryImages(item)[0];
+    if (src) {
+        frame.classList.add("has-image");
         const img = document.createElement("img");
-        img.src = item.image;
+        img.src = src;
         img.alt = item.name;
         img.loading = "lazy";
-        img.onerror = showIcon;
+        img.onerror = () => { frame.classList.remove("has-image"); showIcon(); };
         frame.appendChild(img);
     } else {
         showIcon();

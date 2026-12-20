@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Elusive Agent | Item</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="css/styles.css?v=2" rel="stylesheet">
+    <link href="css/styles.css?v=3" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -63,7 +63,10 @@
 
                                 <div id="item-view" hidden>
                                     <div class="row mt-3">
-                                        <div class="col-md-5 mb-3" id="item-picture"></div>
+                                        <div class="col-md-5 mb-3">
+                                            <div id="item-picture"></div>
+                                            <div class="item-gallery" id="item-gallery"></div>
+                                        </div>
                                         <div class="col-md-7 mb-3 d-flex align-items-center">
                                             <h2 class="section-title" id="item-name"></h2>
                                         </div>
@@ -113,7 +116,7 @@
     </footer>
 
 
-    <script src="js/inventory.js?v=5"></script>
+    <script src="js/inventory.js?v=6"></script>
     <script>
         const id = new URLSearchParams(location.search).get("id");
         const item = inventory.find(entry => entry.id === id);
@@ -131,11 +134,46 @@
             document.title = "Elusive Agent | " + item.name;
             document.getElementById("item-title").textContent = item.name + " - Properties";
             document.getElementById("item-name").textContent = item.name;
-            document.getElementById("item-picture").appendChild(inventoryPicture(item, "item-photo"));
+            // Main picture, plus clickable thumbnails when there is more than one
+            const picture = inventoryPicture(item, "item-photo");
+            document.getElementById("item-picture").appendChild(picture);
+            const images = inventoryImages(item);
+            const mainImg = picture.querySelector("img");
+            if (mainImg) {
+                mainImg.style.cursor = "zoom-in";
+                mainImg.title = "Open full size";
+                mainImg.addEventListener("click", () => window.open(mainImg.src, "_blank", "noopener"));
+            }
+            if (images.length > 1) {
+                const gallery = document.getElementById("item-gallery");
+                images.forEach((src, index) => {
+                    const thumb = el("button", undefined, "item-thumb" + (index === 0 ? " selected" : ""));
+                    thumb.type = "button";
+                    const img = el("img");
+                    img.src = src;
+                    img.alt = item.name + " picture " + (index + 1);
+                    thumb.appendChild(img);
+                    thumb.addEventListener("click", () => {
+                        mainImg.src = src;
+                        gallery.querySelectorAll(".item-thumb").forEach(t => t.classList.remove("selected"));
+                        thumb.classList.add("selected");
+                    });
+                    gallery.appendChild(thumb);
+                });
+            }
 
             // Spec table
             const specs = document.getElementById("item-specs");
             const rows = [["Type", item.type], ["Summary", item.specs], ...Object.entries(item.details || {})];
+            const price = item.price || {};
+            const hasPaid = typeof price.paid === "number";
+            const hasRetail = typeof price.retail === "number";
+            if (hasPaid) rows.push(["Price Paid", inventoryMoney(price.paid)]);
+            if (hasRetail) rows.push(["Retail Price", inventoryMoney(price.retail)]);
+            if (hasPaid && hasRetail && price.retail > price.paid) {
+                const saved = price.retail - price.paid;
+                rows.push(["Saved", inventoryMoney(saved) + " (" + Math.round(saved / price.retail * 100) + "% off retail)"]);
+            }
             for (const [label, value] of rows) {
                 if (!value) continue;
                 const row = specs.insertRow();
