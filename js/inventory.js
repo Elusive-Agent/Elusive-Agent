@@ -16,10 +16,14 @@
 //   price       shown as a receipt in the Purchase section (leave out to hide):
 //               { retail: 1899, paid: 950, tax: 123.50, taxName: "HST" }
 //               retail = original price, paid = what you paid before tax,
-//               tax = tax amount; discount, tax rate and total are worked out
+//               tax = tax amount, shipping = shipping cost,
+//               currency = what you paid in if not CAD, e.g. "USD";
+//               discount, tax rate and total are worked out
 //   rates       exchange rates on the purchase date, CAD per 1 unit of each
 //               currency, e.g. { USD: 1.2908, EUR: 1.3142 }
 //               Look up a date at https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/
+//   ratesDate   date the rates are from, if not the purchase date (e.g. a weekend)
+//   modifications  list of changes made since buying it
 //   condition   current state of the item, shown in its own section:
 //               { rating: "Like New", notes: "Used, but no marks or wear." }
 //               rating: "New", "Like New", "Good", "Fair", "Poor" or "Broken"
@@ -36,15 +40,34 @@ const inventory = [
         type: "Computer",
         specs: "Ryzen 9 5950x / RTX 3090 / 32GB",
         images: [],
-        description: "My main workstation.",
-        details: {
-            "CPU": "AMD Ryzen 9 5950X",
-            "GPU": "NVIDIA GeForce RTX 3090",
-            "Memory": "32GB",
+        seller: "iBUYPOWER (prebuilt, ordered online)",
+        purchased: "2021-04-17",
+        price: { currency: "USD", paid: 3999.00, shipping: 34.00 },
+        // Bank of Canada daily rates (CAD per 1 unit); Apr 17, 2021 was a
+        // Saturday, so these are from the business day before
+        rates: { USD: 1.2503, EUR: 1.4979 },
+        ratesDate: "2021-04-16",
+        condition: {
+            rating: "Good",
+            notes: "Well maintained.",
         },
-        manuals: [
-            // { title: "Motherboard Manual", file: "manuals/main-desktop/motherboard.pdf" },
+        description: "Bought in April 2021 as an iBUYPOWER prebuilt (Creator RDY LCMRG202). At the time, the crypto mining boom made graphics cards very hard to get on their own, so buying a prebuilt was one of the few realistic ways to get an RTX 3090.",
+        modifications: [
+            "Replaced the original iBUYPOWER 360mm RGB liquid cooler with a Lian Li Galahad II Trinity Performance 360 AIO.",
+            "Replaced the motherboard with the same model (Gigabyte X570 AORUS ELITE WIFI), which meant rebuilding most of the system.",
         ],
+        details: {
+            "Model": "iBUYPOWER Creator RDY LCMRG202",
+            "CPU": "AMD Ryzen 9 5950X (16 cores / 32 threads, 3.4GHz, 64MB L3)",
+            "CPU Cooler": "Lian Li Galahad II Trinity Performance 360 AIO",
+            "GPU": "NVIDIA GeForce RTX 3090 (24GB GDDR6X)",
+            "Memory": "32GB (2 x 16GB) DDR4-3200",
+            "Storage": "1TB WD Black M.2 NVMe SSD + 2TB Seagate HDD",
+            "Motherboard": "Gigabyte X570 AORUS ELITE WIFI",
+            "Power Supply": "Corsair RM850 850W, 80 PLUS Gold, fully modular",
+            "Case": "Lian Li LANCOOL II Mesh RGB (tempered glass)",
+        },
+        manuals: [],
     },
     {
         id: "thinkpad-t14s-gen3",

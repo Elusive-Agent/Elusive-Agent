@@ -99,6 +99,11 @@
                                         <p class="purchase-note mb-0 mt-2" id="item-purchase-note"></p>
                                     </div>
 
+                                    <div class="win95-box" id="item-modifications-box" hidden>
+                                        <h3 class="mb-3">Modifications</h3>
+                                        <ul class="interests-list mb-0" id="item-modifications"></ul>
+                                    </div>
+
                                     <div class="win95-box" id="item-description-box">
                                         <h3 class="mb-3">Description</h3>
                                         <div id="item-description"></div>
@@ -139,7 +144,7 @@
     </footer>
 
 
-    <script src="js/inventory.js?v=12"></script>
+    <script src="js/inventory.js?v=13"></script>
     <script>
         const id = new URLSearchParams(location.search).get("id");
         const item = inventory.find(entry => entry.id === id);
@@ -195,10 +200,12 @@
                 row.appendChild(el("td", value));
             }
 
-            // Purchase: a receipt with the date, discount and tax worked out
+            // Purchase: a receipt with the date, discount, shipping and tax worked out
             const price = item.price || {};
             const isNum = value => typeof value === "number";
             if (item.purchased || item.seller || item.released || isNum(price.paid) || isNum(price.retail)) {
+                const currency = price.currency || inventoryCurrency;
+                const money = amount => inventoryMoney(amount, currency);
                 const receipt = document.getElementById("item-purchase");
                 const line = (label, value, detail, className) => {
                     const row = receipt.insertRow();
@@ -211,47 +218,68 @@
                 if (item.released) line("Release Date", item.released);
                 if (item.seller) line("Purchased From", item.seller);
                 if (item.purchased) line("Purchase Date", inventoryDate(item.purchased), "", "purchase-date");
-                if (isNum(price.retail)) line("Retail Price", inventoryMoney(price.retail));
+                if (isNum(price.retail)) line("Retail Price", money(price.retail));
                 if (isNum(price.retail) && isNum(price.paid) && price.retail > price.paid) {
                     const discount = price.retail - price.paid;
-                    line("Discount", "\u2212" + inventoryMoney(discount),
-                        Math.round(discount / price.retail * 100) + "% off retail");
+                    line("Discount", "\u2212" + money(discount), Math.round(discount / price.retail * 100) + "% off retail");
                 }
-                if (isNum(price.paid)) line("Subtotal", inventoryMoney(price.paid));
-                if (isNum(price.paid) && isNum(price.tax)) {
-                    const rate = Math.round(price.tax / price.paid * 1000) / 10;
-                    line((price.taxName || "Tax") + " (" + rate + "%)", "+" + inventoryMoney(price.tax),
-                        inventoryMoney(price.paid) + " \u00d7 " + rate + "%");
-                    line("Total Paid", inventoryMoney(price.paid + price.tax), "", "purchase-total");
-                } else if (isNum(price.paid)) {
-                    line("Total Paid", inventoryMoney(price.paid), "", "purchase-total");
+                let total = null;
+                if (isNum(price.paid)) {
+                    total = price.paid;
+                    line("Subtotal", money(price.paid));
+                    if (isNum(price.shipping)) {
+                        total += price.shipping;
+                        line("Shipping", price.shipping ? "+" + money(price.shipping) : "Free");
+                    }
+                    if (isNum(price.tax)) {
+                        const rate = Math.round(price.tax / price.paid * 1000) / 10;
+                        total += price.tax;
+                        line((price.taxName || "Tax") + " (" + rate + "%)", "+" + money(price.tax),
+                            money(price.paid) + " \u00d7 " + rate + "%");
+                    }
+                    line("Total Paid", money(total), "", "purchase-total");
                 }
-                // Conversion: retail and total in other currencies at the purchase-date rates
-                const rates = Object.entries(item.rates || {}).filter(([, rate]) => isNum(rate) && rate > 0);
+
+                // Conversion: retail and total in other currencies at the purchase-date rates.
+                // Rates are CAD per 1 unit, so every amount goes through CAD.
+                const cadPer = { CAD: 1 };
+                for (const [code, rate] of Object.entries(item.rates || {})) {
+                    if (isNum(rate) && rate > 0) cadPer[code] = rate;
+                }
                 const amounts = [];
                 if (isNum(price.retail)) amounts.push(["Retail Price", price.retail]);
-                if (isNum(price.paid)) amounts.push(["Total Paid", price.paid + (isNum(price.tax) ? price.tax : 0)]);
-                if (rates.length && amounts.length) {
-                    // One row per currency, one column per amount
+                if (total !== null) amounts.push(["Total Paid", total]);
+                const codes = [currency, ...Object.keys(cadPer).filter(code => code !== currency)];
+                if (cadPer[currency] && codes.length > 1 && amounts.length) {
                     const head = document.getElementById("item-conversion-head");
                     head.appendChild(el("th", ""));
                     amounts.forEach(([label]) => head.appendChild(el("th", label)));
                     const body = document.getElementById("item-conversion-body");
-                    for (const [code, rate] of [[inventoryCurrency, 1], ...rates]) {
+                    for (const code of codes) {
                         const row = body.insertRow();
-                        row.appendChild(el("th", code));
-                        amounts.forEach(([, amount]) => row.appendChild(el("td", inventoryMoney(amount / rate, code))));
+                        row.appendChild(el("th", code + (code === currency ? " (paid)" : "")));
+                        amounts.forEach(([, amount]) =>
+                            row.appendChild(el("td", inventoryMoney(amount * cadPer[currency] / cadPer[code], code))));
                     }
+                    const rateDate = item.ratesDate || item.purchased;
                     document.getElementById("item-conversion-note").textContent =
-                        rates.map(([code, rate]) => "1 " + code + " = " + rate + " " + inventoryCurrency).join(" \u00b7 ") +
-                        " (Bank of Canada" + (item.purchased ? ", " + inventoryDate(item.purchased) : "") + ")";
+                        Object.entries(cadPer).filter(([code]) => code !== "CAD")
+                            .map(([code, rate]) => "1 " + code + " = " + rate + " CAD").join(" \u00b7 ") +
+                        " (Bank of Canada" + (rateDate ? ", " + inventoryDate(rateDate) : "") + ")";
                     document.getElementById("item-conversion").hidden = false;
                 }
 
                 document.getElementById("item-purchase-note").textContent =
-                    "Prices in " + inventoryCurrency + (item.purchased ? " as of " + inventoryDate(item.purchased) : "") +
+                    "Prices in " + currency + (item.purchased ? " as of " + inventoryDate(item.purchased) : "") +
                     ", not adjusted for inflation or exchange rates.";
                 document.getElementById("item-purchase-box").hidden = false;
+            }
+
+            // Modifications: a list of changes made since buying it
+            if ((item.modifications || []).length) {
+                const list = document.getElementById("item-modifications");
+                item.modifications.forEach(change => list.appendChild(el("li", change)));
+                document.getElementById("item-modifications-box").hidden = false;
             }
 
             // Condition: a rating label plus optional notes
