@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Elusive Agent | Item</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="css/styles.css?v=4" rel="stylesheet">
+    <link href="css/styles.css?v=5" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -81,6 +81,14 @@
                                         <div id="item-condition"></div>
                                     </div>
 
+                                    <div class="win95-box" id="item-purchase-box" hidden>
+                                        <h3 class="mb-3">Purchase</h3>
+                                        <table class="item-specs purchase-table">
+                                            <tbody id="item-purchase"></tbody>
+                                        </table>
+                                        <p class="purchase-note mb-0 mt-2" id="item-purchase-note"></p>
+                                    </div>
+
                                     <div class="win95-box" id="item-description-box">
                                         <h3 class="mb-3">Description</h3>
                                         <div id="item-description"></div>
@@ -121,7 +129,7 @@
     </footer>
 
 
-    <script src="js/inventory.js?v=8"></script>
+    <script src="js/inventory.js?v=10"></script>
     <script>
         const id = new URLSearchParams(location.search).get("id");
         const item = inventory.find(entry => entry.id === id);
@@ -170,24 +178,46 @@
             // Spec table
             const specs = document.getElementById("item-specs");
             const rows = [["Type", item.type], ["Summary", item.specs], ...Object.entries(item.details || {})];
-            if (item.purchased) rows.push(["Purchased", inventoryDate(item.purchased)]);
-            const price = item.price || {};
-            const isNum = value => typeof value === "number";
-            if (isNum(price.retail)) rows.push(["Retail Price", inventoryMoney(price.retail)]);
-            if (isNum(price.paid)) {
-                let paid = inventoryMoney(price.paid);
-                if (isNum(price.tax)) paid += " + " + inventoryMoney(price.tax) + " tax = " + inventoryMoney(price.paid + price.tax);
-                rows.push(["Price Paid", paid]);
-            }
-            if (isNum(price.paid) && isNum(price.retail) && price.retail > price.paid) {
-                const saved = price.retail - price.paid;
-                rows.push(["Saved", inventoryMoney(saved) + " (" + Math.round(saved / price.retail * 100) + "% off retail)"]);
-            }
             for (const [label, value] of rows) {
                 if (!value) continue;
                 const row = specs.insertRow();
                 row.appendChild(el("th", label));
                 row.appendChild(el("td", value));
+            }
+
+            // Purchase: a receipt with the date, discount and tax worked out
+            const price = item.price || {};
+            const isNum = value => typeof value === "number";
+            if (item.purchased || isNum(price.paid) || isNum(price.retail)) {
+                const receipt = document.getElementById("item-purchase");
+                const line = (label, value, detail, className) => {
+                    const row = receipt.insertRow();
+                    if (className) row.className = className;
+                    row.appendChild(el("th", label));
+                    const cell = el("td", value);
+                    if (detail) cell.appendChild(el("span", detail, "purchase-detail"));
+                    row.appendChild(cell);
+                };
+                if (item.purchased) line("Purchase Date", inventoryDate(item.purchased), "", "purchase-date");
+                if (isNum(price.retail)) line("Retail Price", inventoryMoney(price.retail));
+                if (isNum(price.retail) && isNum(price.paid) && price.retail > price.paid) {
+                    const discount = price.retail - price.paid;
+                    line("Discount", "\u2212" + inventoryMoney(discount),
+                        Math.round(discount / price.retail * 100) + "% off retail");
+                }
+                if (isNum(price.paid)) line("Subtotal", inventoryMoney(price.paid));
+                if (isNum(price.paid) && isNum(price.tax)) {
+                    const rate = Math.round(price.tax / price.paid * 1000) / 10;
+                    line((price.taxName || "Tax") + " (" + rate + "%)", "+" + inventoryMoney(price.tax),
+                        inventoryMoney(price.paid) + " \u00d7 " + rate + "%");
+                    line("Total Paid", inventoryMoney(price.paid + price.tax), "", "purchase-total");
+                } else if (isNum(price.paid)) {
+                    line("Total Paid", inventoryMoney(price.paid), "", "purchase-total");
+                }
+                document.getElementById("item-purchase-note").textContent =
+                    "Prices in " + inventoryCurrency + (item.purchased ? " as of " + inventoryDate(item.purchased) : "") +
+                    ", not adjusted for inflation or exchange rates.";
+                document.getElementById("item-purchase-box").hidden = false;
             }
 
             // Condition: a rating label plus optional notes

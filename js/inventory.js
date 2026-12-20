@@ -11,8 +11,10 @@
 //               ["images/inventory/main-desktop-1.webp", "images/inventory/main-desktop-2.webp"]
 //               (leave empty to show an icon instead)
 //   purchased   date you bought it, as "YYYY-MM-DD"
-//   price       prices as numbers, before tax (leave out to hide):
-//               { retail: 1899, paid: 950, tax: 123.50 }
+//   price       shown as a receipt in the Purchase section (leave out to hide):
+//               { retail: 1899, paid: 950, tax: 123.50, taxName: "HST" }
+//               retail = original price, paid = what you paid before tax,
+//               tax = tax amount; discount, tax rate and total are worked out
 //   condition   current state of the item, shown in its own section:
 //               { rating: "Like New", notes: "Used, but no marks or wear." }
 //               rating: "New", "Like New", "Good", "Fair", "Poor" or "Broken"
@@ -48,7 +50,7 @@ const inventory = [
             "images/inventory/thinkpad-t14s-gen3-1.webp",
         ],
         purchased: "2022-08-15",
-        price: { retail: 3539.00, paid: 1698.72, tax: 220.83 },
+        price: { retail: 3539.00, paid: 1698.72, tax: 220.83, taxName: "HST" },
         condition: {
             rating: "Like New",
             notes: "Used, but in like-new condition.",
@@ -71,7 +73,8 @@ const inventory = [
 const inventoryCurrency = "CAD";
 
 function inventoryMoney(amount) {
-    return new Intl.NumberFormat("en-CA", { style: "currency", currency: inventoryCurrency }).format(amount);
+    // e.g. "$3,539.00 CAD", so the currency is never ambiguous
+    return new Intl.NumberFormat("en-CA", { style: "currency", currency: inventoryCurrency }).format(amount) + " " + inventoryCurrency;
 }
 
 // "2022-08-15" -> "August 15, 2022"

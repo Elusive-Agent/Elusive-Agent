@@ -491,3 +491,24 @@ main {
 .condition-fair .condition-light { background-color: #e0b000; }
 .condition-poor .condition-light { background-color: #e07000; }
 .condition-broken .condition-light { background-color: #c62828; }
+
+/* Purchase receipt on item pages */
+.purchase-detail {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--win95-darker);
+}
+
+.purchase-date td { font-weight: bold; }
+
+.purchase-total th, .purchase-total td {
+    border-top: 2px solid var(--win95-black);
+    border-bottom: none;
+    font-weight: bold;
+    color: var(--win95-black);
+}
+
+.purchase-note {
+    font-size: 0.8rem;
+    color: var(--win95-darker);
+}
