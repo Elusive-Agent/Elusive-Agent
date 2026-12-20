@@ -38,9 +38,10 @@ const inventory = [
         id: "main-desktop",
         name: "Main Desktop",
         type: "Computer",
-        specs: "Ryzen 9 5950x / RTX 3090 / 32GB",
+        specs: "Ryzen 9 5950X / RTX 3090 / 32GB",
         images: [],
-        seller: "iBUYPOWER (prebuilt, ordered online)",
+        released: "RTX 3090: September 2020 \u00b7 Ryzen 9 5950X: November 2020",
+        seller: "iBUYPOWER (prebuilt, bought directly from iBUYPOWER)",
         purchased: "2021-04-17",
         price: { currency: "USD", paid: 3999.00, shipping: 34.00 },
         // Bank of Canada daily rates (CAD per 1 unit); Apr 17, 2021 was a
@@ -58,7 +59,7 @@ const inventory = [
         ],
         details: {
             "Model": "iBUYPOWER Creator RDY LCMRG202",
-            "CPU": "AMD Ryzen 9 5950X (16 cores / 32 threads, 3.4GHz, 64MB L3)",
+            "CPU": "AMD Ryzen 9 5950X (16 cores / 32 threads, 3.4GHz base / 4.9GHz boost, 64MB L3)",
             "CPU Cooler": "Lian Li Galahad II Trinity Performance 360 AIO",
             "GPU": "NVIDIA GeForce RTX 3090 (24GB GDDR6X)",
             "Memory": "32GB (2 x 16GB) DDR4-3200",
@@ -73,7 +74,7 @@ const inventory = [
         id: "thinkpad-t14s-gen3",
         name: "ThinkPad T14s Gen 3",
         type: "Laptop",
-        specs: "Ryzen 7 PRO 6850U / Radeon 680M / 14\" WUXGA",
+        specs: "Ryzen 7 PRO 6850U / Radeon 680M / 16GB",
         images: [
             "images/inventory/thinkpad-t14s-gen3-1.webp",
         ],
@@ -89,7 +90,8 @@ const inventory = [
         },
         description: "",
         details: {
-            "CPU": "AMD Ryzen 7 PRO 6850U (8 cores / 16 threads, up to 4.7GHz)",
+            "Model": "Lenovo ThinkPad T14s Gen 3 (AMD)",
+            "CPU": "AMD Ryzen 7 PRO 6850U (8 cores / 16 threads, 2.7GHz base / 4.7GHz boost, 16MB L3)",
             "GPU": "AMD Radeon 680M (integrated, 1GB VRAM)",
             "Memory": "16GB LPDDR5-6400 (soldered)",
             "Display": "14\" WUXGA (1920x1200) IPS, 400 nits, anti-glare, 16:10, 800:1, 100% sRGB, 85\u00b0 viewing angles, low power, Eyesafe Certified",
