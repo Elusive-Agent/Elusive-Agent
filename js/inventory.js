@@ -5,7 +5,7 @@
 //   id          unique, lowercase, no spaces (used in the page link)
 //   name        display name
 //   type        which section it goes in: "Computer", "Laptop", "Audio",
-//               "Part", "Keyboard", "Mouse", "Console", "Game" or "Tool"
+//               "Part", "Keyboard", "Mouse", "Console", "Game", "Tool" or "Book"
 //   specs       one-line summary shown on the inventory list
 //   image       path to a picture, e.g. "images/inventory/main-desktop.webp"
 //               (leave out to show an icon instead)
@@ -31,6 +31,23 @@ const inventory = [
             // { title: "Motherboard Manual", file: "manuals/main-desktop/motherboard.pdf" },
         ],
     },
+    {
+        id: "thinkpad-t14s-gen3",
+        name: "ThinkPad T14s Gen 3",
+        type: "Laptop",
+        specs: "Ryzen 7 PRO 6850U / Radeon 680M / 14\" WUXGA",
+        image: "",
+        description: "Lenovo ThinkPad T14s Gen 3 (AMD).",
+        details: {
+            "CPU": "AMD Ryzen 7 PRO 6850U (8 cores / 16 threads, up to 4.7GHz)",
+            "GPU": "AMD Radeon 680M (integrated, 1GB VRAM)",
+            "Display": "14\" WUXGA (1920x1200) IPS, 400 nits, anti-glare, 16:10, 800:1, 100% sRGB, 85\u00b0 viewing angles, low power, Eyesafe Certified",
+            "Power Supply": "65W USB-C",
+        },
+        manuals: [
+            { title: "Spec Sheet (Lenovo PSREF)", file: "manuals/thinkpad-t14s-gen3/spec-sheet.pdf" },
+        ],
+    },
 ];
 
 // ============================================================
@@ -49,6 +66,7 @@ const inventorySections = [
     { title: "Mice",      type: "Mouse",    icon: "fa-computer-mouse" },
     { title: "Consoles",  type: "Console",  icon: "fa-gamepad" },
     { title: "Games",     type: "Game",     icon: "fa-compact-disc" },
+    { title: "Library",   type: "Book",     icon: "fa-book" },
 ];
 
 function inventorySection(item) {
