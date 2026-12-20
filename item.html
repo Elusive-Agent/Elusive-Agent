@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elusive Agent | Item</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/styles.css?v=2" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand win95-box" href="index.html">
+                <i class="fas fa-user-secret"></i>
+                Elusive Agent
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="skills.html">Skills</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="projects.html">Projects</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="inventory.html">Inventory</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="contact.html">Contact</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Item Section -->
+        <section class="inventory-section py-5 mt-5">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="win95-window">
+                            <div class="window-title-bar">
+                                <span id="item-title">Properties</span>
+                            </div>
+                            <div class="window-content">
+                                <a href="inventory.html" class="win95-button item-back"><i class="fas fa-arrow-left"></i> Inventory</a>
+
+                                <div id="item-missing" class="win95-box mt-3" hidden>
+                                    <p class="mb-0">Item not found.</p>
+                                </div>
+
+                                <div id="item-view" hidden>
+                                    <div class="row mt-3">
+                                        <div class="col-md-5 mb-3" id="item-picture"></div>
+                                        <div class="col-md-7 mb-3">
+                                            <h2 class="section-title" id="item-name"></h2>
+                                            <table class="item-specs">
+                                                <tbody id="item-specs"></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <div class="win95-box" id="item-description-box">
+                                        <h3 class="mb-3">Description</h3>
+                                        <div id="item-description"></div>
+                                    </div>
+
+                                    <div class="win95-box" id="item-manuals-box">
+                                        <h3 class="mb-3">Manuals &amp; Documents</h3>
+                                        <div id="item-manuals"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PDF viewer window, shown when a manual is opened -->
+                        <div class="win95-window pdf-window" id="pdf-window" hidden>
+                            <div class="window-title-bar pdf-title-bar">
+                                <span id="pdf-title"></span>
+                                <button type="button" class="pdf-close" id="pdf-close" aria-label="Close">&times;</button>
+                            </div>
+                            <div class="window-content">
+                                <iframe id="pdf-frame" class="pdf-frame" title="Manual viewer"></iframe>
+                                <div class="text-end mt-2">
+                                    <a id="pdf-newtab" class="win95-button" target="_blank" rel="noopener"><i class="fas fa-up-right-from-square"></i> Open in new tab</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer py-4">
+        <div class="container text-center">
+            <p class="mb-0">© 2024 Elusive Agent. All rights reserved.</p>
+        </div>
+    </footer>
+
+
+    <script src="js/inventory.js?v=3"></script>
+    <script>
+        const id = new URLSearchParams(location.search).get("id");
+        const item = inventory.find(entry => entry.id === id);
+
+        function el(tag, text, className) {
+            const node = document.createElement(tag);
+            if (text !== undefined) node.textContent = text;
+            if (className) node.className = className;
+            return node;
+        }
+
+        if (!item) {
+            document.getElementById("item-missing").hidden = false;
+        } else {
+            document.title = "Elusive Agent | " + item.name;
+            document.getElementById("item-title").textContent = item.name + " - Properties";
+            document.getElementById("item-name").textContent = item.name;
+            document.getElementById("item-picture").appendChild(inventoryPicture(item, "item-photo"));
+
+            // Spec table
+            const specs = document.getElementById("item-specs");
+            const rows = [["Type", item.type], ["Summary", item.specs], ...Object.entries(item.details || {})];
+            for (const [label, value] of rows) {
+                if (!value) continue;
+                const row = specs.insertRow();
+                row.appendChild(el("th", label));
+                row.appendChild(el("td", value));
+            }
+
+            // Description: a blank line starts a new paragraph
+            const description = document.getElementById("item-description");
+            const paragraphs = (item.description || "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+            if (paragraphs.length) {
+                paragraphs.forEach(p => description.appendChild(el("p", p)));
+            } else {
+                document.getElementById("item-description-box").hidden = true;
+            }
+
+            // Manuals
+            const manuals = document.getElementById("item-manuals");
+            const list = item.manuals || [];
+            if (!list.length) {
+                manuals.appendChild(el("p", "No manuals on file.", "mb-0 item-empty"));
+            }
+            for (const manual of list) {
+                const button = el("button", "", "win95-button manual-button");
+                button.type = "button";
+                const icon = el("i", undefined, "fas fa-file-pdf");
+                button.append(icon, " " + manual.title);
+                button.addEventListener("click", () => openPdf(manual));
+                manuals.appendChild(button);
+            }
+
+            document.getElementById("item-view").hidden = false;
+        }
+
+        function openPdf(manual) {
+            const win = document.getElementById("pdf-window");
+            document.getElementById("pdf-title").textContent = manual.title + ".pdf";
+            document.getElementById("pdf-frame").src = manual.file;
+            document.getElementById("pdf-newtab").href = manual.file;
+            win.hidden = false;
+            win.scrollIntoView({ behavior: "smooth" });
+        }
+
+        document.getElementById("pdf-close").addEventListener("click", () => {
+            document.getElementById("pdf-window").hidden = true;
+            document.getElementById("pdf-frame").removeAttribute("src");
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 
