@@ -512,3 +512,20 @@ main {
     font-size: 0.8rem;
     color: var(--win95-darker);
 }
+
+/* Currency conversion table */
+.purchase-subtitle {
+    font-size: 1rem;
+    color: var(--win95-blue);
+}
+
+.purchase-scroll { overflow-x: auto; }
+
+.conversion-table thead th {
+    background-color: var(--win95-bg);
+    border-bottom: 2px solid var(--win95-dark);
+    color: var(--win95-black);
+    white-space: nowrap;
+}
+
+.conversion-table td { white-space: nowrap; }

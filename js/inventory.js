@@ -10,11 +10,16 @@
 //   images      pictures, first one is shown on the inventory card:
 //               ["images/inventory/main-desktop-1.webp", "images/inventory/main-desktop-2.webp"]
 //               (leave empty to show an icon instead)
+//   released    when the product came out, as text, e.g. "May 2022"
+//   seller      where you bought it, e.g. "Lenovo Canada (bought directly from Lenovo)"
 //   purchased   date you bought it, as "YYYY-MM-DD"
 //   price       shown as a receipt in the Purchase section (leave out to hide):
 //               { retail: 1899, paid: 950, tax: 123.50, taxName: "HST" }
 //               retail = original price, paid = what you paid before tax,
 //               tax = tax amount; discount, tax rate and total are worked out
+//   rates       exchange rates on the purchase date, CAD per 1 unit of each
+//               currency, e.g. { USD: 1.2908, EUR: 1.3142 }
+//               Look up a date at https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/
 //   condition   current state of the item, shown in its own section:
 //               { rating: "Like New", notes: "Used, but no marks or wear." }
 //               rating: "New", "Like New", "Good", "Fair", "Poor" or "Broken"
@@ -49,8 +54,12 @@ const inventory = [
         images: [
             "images/inventory/thinkpad-t14s-gen3-1.webp",
         ],
+        released: "Announced February 2022 (MWC 2022), on sale May 2022",
+        seller: "Lenovo Canada (bought directly from Lenovo)",
         purchased: "2022-08-15",
         price: { retail: 3539.00, paid: 1698.72, tax: 220.83, taxName: "HST" },
+        // Bank of Canada daily rates on the purchase date (CAD per 1 unit)
+        rates: { USD: 1.2908, EUR: 1.3142 },
         condition: {
             rating: "Like New",
             notes: "Used, but in like-new condition.",
@@ -72,9 +81,10 @@ const inventory = [
 // Currency used to show prices (a currency code, e.g. "USD", "CAD", "EUR")
 const inventoryCurrency = "CAD";
 
-function inventoryMoney(amount) {
-    // e.g. "$3,539.00 CAD", so the currency is never ambiguous
-    return new Intl.NumberFormat("en-CA", { style: "currency", currency: inventoryCurrency }).format(amount) + " " + inventoryCurrency;
+// e.g. "$3,539.00 CAD", "$2,741.71 USD", "€2,692.89 EUR", so the currency is never ambiguous
+function inventoryMoney(amount, currency = inventoryCurrency) {
+    const locale = { CAD: "en-CA", USD: "en-US", EUR: "en-IE", GBP: "en-GB" }[currency] || "en-CA";
+    return new Intl.NumberFormat(locale, { style: "currency", currency }).format(amount) + " " + currency;
 }
 
 // "2022-08-15" -> "August 15, 2022"

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Elusive Agent | Item</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="css/styles.css?v=5" rel="stylesheet">
+    <link href="css/styles.css?v=6" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -86,6 +86,16 @@
                                         <table class="item-specs purchase-table">
                                             <tbody id="item-purchase"></tbody>
                                         </table>
+                                        <div id="item-conversion" hidden>
+                                            <h4 class="purchase-subtitle mt-3 mb-2">Currency Conversion</h4>
+                                            <div class="purchase-scroll">
+                                                <table class="item-specs conversion-table">
+                                                    <thead><tr id="item-conversion-head"></tr></thead>
+                                                    <tbody id="item-conversion-body"></tbody>
+                                                </table>
+                                            </div>
+                                            <p class="purchase-note mb-0 mt-1" id="item-conversion-note"></p>
+                                        </div>
                                         <p class="purchase-note mb-0 mt-2" id="item-purchase-note"></p>
                                     </div>
 
@@ -129,7 +139,7 @@
     </footer>
 
 
-    <script src="js/inventory.js?v=10"></script>
+    <script src="js/inventory.js?v=12"></script>
     <script>
         const id = new URLSearchParams(location.search).get("id");
         const item = inventory.find(entry => entry.id === id);
@@ -188,7 +198,7 @@
             // Purchase: a receipt with the date, discount and tax worked out
             const price = item.price || {};
             const isNum = value => typeof value === "number";
-            if (item.purchased || isNum(price.paid) || isNum(price.retail)) {
+            if (item.purchased || item.seller || item.released || isNum(price.paid) || isNum(price.retail)) {
                 const receipt = document.getElementById("item-purchase");
                 const line = (label, value, detail, className) => {
                     const row = receipt.insertRow();
@@ -198,6 +208,8 @@
                     if (detail) cell.appendChild(el("span", detail, "purchase-detail"));
                     row.appendChild(cell);
                 };
+                if (item.released) line("Release Date", item.released);
+                if (item.seller) line("Purchased From", item.seller);
                 if (item.purchased) line("Purchase Date", inventoryDate(item.purchased), "", "purchase-date");
                 if (isNum(price.retail)) line("Retail Price", inventoryMoney(price.retail));
                 if (isNum(price.retail) && isNum(price.paid) && price.retail > price.paid) {
@@ -214,6 +226,28 @@
                 } else if (isNum(price.paid)) {
                     line("Total Paid", inventoryMoney(price.paid), "", "purchase-total");
                 }
+                // Conversion: retail and total in other currencies at the purchase-date rates
+                const rates = Object.entries(item.rates || {}).filter(([, rate]) => isNum(rate) && rate > 0);
+                const amounts = [];
+                if (isNum(price.retail)) amounts.push(["Retail Price", price.retail]);
+                if (isNum(price.paid)) amounts.push(["Total Paid", price.paid + (isNum(price.tax) ? price.tax : 0)]);
+                if (rates.length && amounts.length) {
+                    // One row per currency, one column per amount
+                    const head = document.getElementById("item-conversion-head");
+                    head.appendChild(el("th", ""));
+                    amounts.forEach(([label]) => head.appendChild(el("th", label)));
+                    const body = document.getElementById("item-conversion-body");
+                    for (const [code, rate] of [[inventoryCurrency, 1], ...rates]) {
+                        const row = body.insertRow();
+                        row.appendChild(el("th", code));
+                        amounts.forEach(([, amount]) => row.appendChild(el("td", inventoryMoney(amount / rate, code))));
+                    }
+                    document.getElementById("item-conversion-note").textContent =
+                        rates.map(([code, rate]) => "1 " + code + " = " + rate + " " + inventoryCurrency).join(" \u00b7 ") +
+                        " (Bank of Canada" + (item.purchased ? ", " + inventoryDate(item.purchased) : "") + ")";
+                    document.getElementById("item-conversion").hidden = false;
+                }
+
                 document.getElementById("item-purchase-note").textContent =
                     "Prices in " + inventoryCurrency + (item.purchased ? " as of " + inventoryDate(item.purchased) : "") +
                     ", not adjusted for inflation or exchange rates.";
