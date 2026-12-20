@@ -465,3 +465,29 @@ main {
     border-color: var(--win95-blue);
     outline: 1px dotted var(--win95-black);
 }
+
+/* Condition label on item pages */
+.condition-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    background-color: var(--win95-white);
+    border: 2px solid var(--win95-dark);
+    box-shadow: inset 1px 1px var(--win95-darker);
+    color: var(--win95-black);
+}
+
+.condition-light {
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--win95-black);
+    background-color: var(--win95-dark);
+}
+
+.condition-new .condition-light,
+.condition-like-new .condition-light { background-color: #1f9d3a; }
+.condition-good .condition-light { background-color: #7cb342; }
+.condition-fair .condition-light { background-color: #e0b000; }
+.condition-poor .condition-light { background-color: #e07000; }
+.condition-broken .condition-light { background-color: #c62828; }

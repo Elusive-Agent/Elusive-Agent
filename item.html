@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Elusive Agent | Item</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="css/styles.css?v=3" rel="stylesheet">
+    <link href="css/styles.css?v=4" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -76,6 +76,11 @@
                                         <tbody id="item-specs"></tbody>
                                     </table>
 
+                                    <div class="win95-box" id="item-condition-box" hidden>
+                                        <h3 class="mb-3">Condition</h3>
+                                        <div id="item-condition"></div>
+                                    </div>
+
                                     <div class="win95-box" id="item-description-box">
                                         <h3 class="mb-3">Description</h3>
                                         <div id="item-description"></div>
@@ -116,7 +121,7 @@
     </footer>
 
 
-    <script src="js/inventory.js?v=6"></script>
+    <script src="js/inventory.js?v=8"></script>
     <script>
         const id = new URLSearchParams(location.search).get("id");
         const item = inventory.find(entry => entry.id === id);
@@ -165,12 +170,16 @@
             // Spec table
             const specs = document.getElementById("item-specs");
             const rows = [["Type", item.type], ["Summary", item.specs], ...Object.entries(item.details || {})];
+            if (item.purchased) rows.push(["Purchased", inventoryDate(item.purchased)]);
             const price = item.price || {};
-            const hasPaid = typeof price.paid === "number";
-            const hasRetail = typeof price.retail === "number";
-            if (hasPaid) rows.push(["Price Paid", inventoryMoney(price.paid)]);
-            if (hasRetail) rows.push(["Retail Price", inventoryMoney(price.retail)]);
-            if (hasPaid && hasRetail && price.retail > price.paid) {
+            const isNum = value => typeof value === "number";
+            if (isNum(price.retail)) rows.push(["Retail Price", inventoryMoney(price.retail)]);
+            if (isNum(price.paid)) {
+                let paid = inventoryMoney(price.paid);
+                if (isNum(price.tax)) paid += " + " + inventoryMoney(price.tax) + " tax = " + inventoryMoney(price.paid + price.tax);
+                rows.push(["Price Paid", paid]);
+            }
+            if (isNum(price.paid) && isNum(price.retail) && price.retail > price.paid) {
                 const saved = price.retail - price.paid;
                 rows.push(["Saved", inventoryMoney(saved) + " (" + Math.round(saved / price.retail * 100) + "% off retail)"]);
             }
@@ -179,6 +188,20 @@
                 const row = specs.insertRow();
                 row.appendChild(el("th", label));
                 row.appendChild(el("td", value));
+            }
+
+            // Condition: a rating label plus optional notes
+            const condition = item.condition || {};
+            if (condition.rating || condition.notes) {
+                const box = document.getElementById("item-condition");
+                if (condition.rating) {
+                    const level = condition.rating.toLowerCase().replace(/[^a-z]+/g, "-");
+                    const badge = el("span", "", "condition-badge condition-" + level);
+                    badge.append(el("span", undefined, "condition-light"), condition.rating);
+                    box.appendChild(badge);
+                }
+                if (condition.notes) box.appendChild(el("p", condition.notes, "mb-0 mt-2"));
+                document.getElementById("item-condition-box").hidden = false;
             }
 
             // Description: a blank line starts a new paragraph

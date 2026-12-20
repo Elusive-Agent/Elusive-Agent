@@ -10,9 +10,14 @@
 //   images      pictures, first one is shown on the inventory card:
 //               ["images/inventory/main-desktop-1.webp", "images/inventory/main-desktop-2.webp"]
 //               (leave empty to show an icon instead)
-//   price       what you paid and the original retail price, as numbers:
-//               { paid: 950, retail: 1899 }  (leave out to hide)
+//   purchased   date you bought it, as "YYYY-MM-DD"
+//   price       prices as numbers, before tax (leave out to hide):
+//               { retail: 1899, paid: 950, tax: 123.50 }
+//   condition   current state of the item, shown in its own section:
+//               { rating: "Like New", notes: "Used, but no marks or wear." }
+//               rating: "New", "Like New", "Good", "Fair", "Poor" or "Broken"
 //   description text for the item page; a blank line starts a new paragraph
+//               (leave empty to hide the Description section)
 //   details     extra rows for the item page's spec table
 //   manuals     PDFs you can view on the item page:
 //               { title: "User Manual", file: "manuals/main-desktop/manual.pdf" }
@@ -42,8 +47,13 @@ const inventory = [
         images: [
             "images/inventory/thinkpad-t14s-gen3-1.webp",
         ],
-        price: { paid: null, retail: null },
-        description: "Lenovo ThinkPad T14s Gen 3 (AMD).",
+        purchased: "2022-08-15",
+        price: { retail: 3539.00, paid: 1698.72, tax: 220.83 },
+        condition: {
+            rating: "Like New",
+            notes: "Used, but in like-new condition.",
+        },
+        description: "",
         details: {
             "CPU": "AMD Ryzen 7 PRO 6850U (8 cores / 16 threads, up to 4.7GHz)",
             "GPU": "AMD Radeon 680M (integrated, 1GB VRAM)",
@@ -58,10 +68,17 @@ const inventory = [
 ];
 
 // Currency used to show prices (a currency code, e.g. "USD", "CAD", "EUR")
-const inventoryCurrency = "USD";
+const inventoryCurrency = "CAD";
 
 function inventoryMoney(amount) {
-    return new Intl.NumberFormat(undefined, { style: "currency", currency: inventoryCurrency }).format(amount);
+    return new Intl.NumberFormat("en-CA", { style: "currency", currency: inventoryCurrency }).format(amount);
+}
+
+// "2022-08-15" -> "August 15, 2022"
+function inventoryDate(text) {
+    const [year, month, day] = String(text).split("-").map(Number);
+    if (!year || !month || !day) return text;
+    return new Date(year, month - 1, day).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" });
 }
 
 // All pictures of an item (also accepts the older single "image" field)
