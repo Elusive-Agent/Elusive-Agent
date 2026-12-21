@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Elusive Agent | Item</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="css/styles.css?v=6" rel="stylesheet">
+    <link href="css/styles.css?v=9" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -258,8 +258,11 @@
                     for (const code of codes) {
                         const row = body.insertRow();
                         row.appendChild(el("th", code + (code === currency ? " (paid)" : "")));
-                        amounts.forEach(([, amount]) =>
-                            row.appendChild(el("td", inventoryMoney(amount * cadPer[currency] / cadPer[code], code))));
+                        amounts.forEach(([label, amount]) => {
+                            const cell = el("td", inventoryMoney(amount * cadPer[currency] / cadPer[code], code));
+                            cell.dataset.label = label;   // shown beside the amount on phones
+                            row.appendChild(cell);
+                        });
                     }
                     const rateDate = item.ratesDate || item.purchased;
                     document.getElementById("item-conversion-note").textContent =

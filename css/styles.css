@@ -529,3 +529,37 @@ main {
 }
 
 .conversion-table td { white-space: nowrap; }
+
+/* Phones: spec, receipt and conversion tables stack label above value
+   so amounts like "$1,919.55 CAD" never break across lines or scroll sideways */
+@media (max-width: 576px) {
+    .item-specs { font-size: 0.9rem; }
+    .item-specs tr { display: block; border-bottom: 1px dotted var(--win95-dark); }
+    .item-specs th, .item-specs td {
+        display: block;
+        width: auto;
+        border-bottom: none;
+        white-space: normal;
+    }
+    .item-specs th { padding-bottom: 0; font-size: 0.8rem; }
+    .item-specs td { padding-top: 2px; }
+    .purchase-total { border-top: 2px solid var(--win95-black); }
+    .purchase-total th, .purchase-total td { border-top: none; }
+
+    .conversion-table thead { display: none; }
+    .conversion-table th { color: var(--win95-black); font-size: 0.9rem; }
+    .conversion-table td { white-space: nowrap; }
+    .conversion-table td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.8rem;
+        color: var(--win95-darker);
+    }
+}
+
+/* Phones: less nested padding on the inventory and item pages so tables get the width */
+@media (max-width: 576px) {
+    .inventory-section .win95-window { margin-left: 0; margin-right: 0; padding: 6px; }
+    .inventory-section .window-content { padding: 10px; }
+    .inventory-section .win95-box { padding: 10px; }
+}
