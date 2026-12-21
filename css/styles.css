@@ -1,5 +1,11 @@
 /* Root Variables - Windows 95 Inspired */
 :root {
+    /* Terminal colours, taken from the home page's terminal image */
+    --term-bg: #000000;
+    --term-green: #55a16f;
+    --term-yellow: #f9ea67;
+    --term-blue: #7b9ecc;
+    --term-line: #2e4a38;
     --win95-bg: #c0c0c0;
     --win95-dark: #808080;
     --win95-darker: #404040;
@@ -562,4 +568,48 @@ main {
     .inventory-section .win95-window { margin-left: 0; margin-right: 0; padding: 6px; }
     .inventory-section .window-content { padding: 10px; }
     .inventory-section .win95-box { padding: 10px; }
+}
+
+/* Terminal look for the inset boxes (inventory grid, item tables, condition label):
+   black background, green labels, yellow values, like the home page terminal */
+.inventory-grid, .item-specs, .condition-badge {
+    background-color: var(--term-bg);
+    border-color: var(--win95-darker);
+}
+.inventory-card { color: var(--term-yellow); }
+.inventory-card .inventory-name { color: var(--term-green); }
+.inventory-card:hover, .inventory-card:focus {
+    background-color: var(--term-line);
+    border-color: var(--term-green);
+    color: var(--term-yellow);
+}
+.inventory-thumb:not(.has-image) {
+    background-color: var(--term-bg);
+    border-color: var(--term-line);
+    box-shadow: none;
+}
+.inventory-thumb i, .item-photo i { color: var(--term-blue); }
+.inventory-empty { color: var(--term-green); }
+
+.item-specs th, .item-specs td { border-bottom-color: var(--term-line); }
+.item-specs th { color: var(--term-green); }
+.item-specs td { color: var(--term-yellow); }
+.item-specs .purchase-detail { color: var(--term-blue); }
+.purchase-total th, .purchase-total td {
+    border-top-color: var(--term-yellow);
+    color: var(--term-yellow);
+}
+.purchase-total th { color: var(--term-green); }
+.conversion-table thead th {
+    background-color: var(--term-bg);
+    border-bottom-color: var(--term-yellow);
+    color: var(--term-green);
+}
+.condition-badge { color: var(--term-yellow); }
+
+@media (max-width: 576px) {
+    .item-specs tr { border-bottom-color: var(--term-line); }
+    .purchase-total { border-top-color: var(--term-yellow); }
+    .conversion-table th { color: var(--term-green); }
+    .conversion-table td::before { color: var(--term-blue); }
 }
